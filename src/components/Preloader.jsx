@@ -3,13 +3,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { preloadAllAssets } from '../utils/preloadAssets';
 
 const ROTATING_QUOTES = [
-  'Mohon tunggu sebentar, kami sedang memastikan seluruh rangkaian undangan siap untukmu...',
-  'Karena cinta yang indah butuh waktu, kami mohon kesabarannya sedikit lagi...',
-  'Perjalanan cinta wajib dinikmati setiap langkahnya, maka dari itu kami ingin memberikan yang terbaik—tunggu sebentar ya.',
-  'Menyiapkan setiap detail kenangan dan kebahagiaan sebelum pintu cerita kami terbuka...',
-  'Hal-hal istimewa selalu layak dinantikan; sebentar lagi undanganmu siap sepenuhnya.',
-  'Merangkai doa, cahaya, dan momen indah untuk menyambut kehadiranmu di hari bahagia kami...',
-  'Hampir siap—terima kasih telah meluangkan waktu untuk menjadi bagian dari kisah kami.',
+  'Please wait a moment while we make sure every part of the invitation is ready for you...',
+  'Because a beautiful love takes time, thank you for your patience just a little longer...',
+  'A journey of love should be savored at every step, and we want to give you our very best—please wait just a moment.',
+  'Preparing every detail of memory and joy before the doors to our story open...',
+  'Special things are always worth waiting for; your invitation will be completely ready in just a moment.',
+  'Weaving together prayers, light, and beautiful moments to welcome you on our special day...',
+  'Almost ready—thank you for taking the time to be part of our story.',
 ];
 
 export function Preloader({ videoRef, onComplete }) {
