@@ -194,74 +194,194 @@ export function EditorialHeader({ subtitle, title, description }) {
   );
 }
 
+const YGG_TRUNK_STRANDS = [
+  // Braided S-curve trunk & flaring roots (5 strands)
+  { d: 'M98 160C114 156 124 146 128 126C132 108 124 94 128 74', width: 2.0, dormantOp: 0.24, start: 0.0, span: 0.20, grad: 'gold' },
+  { d: 'M162 160C146 156 136 146 132 126C128 108 136 94 132 74', width: 2.0, dormantOp: 0.24, start: 0.0, span: 0.20, grad: 'gold' },
+  { d: 'M112 162C122 154 132 142 130 122C128 102 134 90 130 70', width: 1.7, dormantOp: 0.22, start: 0.02, span: 0.22, grad: 'rose' },
+  { d: 'M148 162C138 154 128 142 130 122C132 102 126 90 130 70', width: 1.7, dormantOp: 0.22, start: 0.02, span: 0.22, grad: 'rose' },
+  { d: 'M130 163C126 144 134 124 130 104C127 88 132 78 130 64', width: 1.4, dormantOp: 0.20, start: 0.04, span: 0.22, grad: 'gold' },
+];
+
+const YGG_BRANCH_STRANDS = [
+  // Lower inner branches (4)
+  { d: 'M128 96C116 86 102 80 86 78', width: 1.45, dormantOp: 0.21, start: 0.18, span: 0.20, grad: 'gold' },
+  { d: 'M132 96C144 86 158 80 174 78', width: 1.45, dormantOp: 0.21, start: 0.18, span: 0.20, grad: 'gold' },
+  { d: 'M127 88C115 74 104 66 90 62', width: 1.35, dormantOp: 0.20, start: 0.24, span: 0.20, grad: 'rose' },
+  { d: 'M133 88C145 74 156 66 170 62', width: 1.35, dormantOp: 0.20, start: 0.24, span: 0.20, grad: 'rose' },
+
+  // Sweeping mid branches (6)
+  { d: 'M128 82C104 72 78 68 54 74', width: 1.3, dormantOp: 0.19, start: 0.34, span: 0.22, grad: 'gold' },
+  { d: 'M132 82C156 72 182 68 206 74', width: 1.3, dormantOp: 0.19, start: 0.34, span: 0.22, grad: 'gold' },
+  { d: 'M128 74C108 58 86 52 62 56', width: 1.2, dormantOp: 0.19, start: 0.40, span: 0.22, grad: 'rose' },
+  { d: 'M132 74C152 58 174 52 198 56', width: 1.2, dormantOp: 0.19, start: 0.40, span: 0.22, grad: 'rose' },
+  { d: 'M129 70C114 50 98 40 78 38', width: 1.15, dormantOp: 0.18, start: 0.46, span: 0.22, grad: 'gold' },
+  { d: 'M131 70C146 50 162 40 182 38', width: 1.15, dormantOp: 0.18, start: 0.46, span: 0.22, grad: 'gold' },
+
+  // Outer crown filaments (10)
+  { d: 'M86 78C68 78 52 84 38 92', width: 1.0, dormantOp: 0.17, start: 0.56, span: 0.22, grad: 'rose' },
+  { d: 'M174 78C192 78 208 84 222 92', width: 1.0, dormantOp: 0.17, start: 0.56, span: 0.22, grad: 'rose' },
+  { d: 'M90 62C70 52 54 44 42 46', width: 1.0, dormantOp: 0.17, start: 0.62, span: 0.20, grad: 'gold' },
+  { d: 'M170 62C190 52 206 44 218 46', width: 1.0, dormantOp: 0.17, start: 0.62, span: 0.20, grad: 'gold' },
+  { d: 'M128 66C116 42 104 28 94 22', width: 1.05, dormantOp: 0.17, start: 0.66, span: 0.20, grad: 'gold' },
+  { d: 'M132 66C144 42 156 28 166 22', width: 1.05, dormantOp: 0.17, start: 0.66, span: 0.20, grad: 'gold' },
+  { d: 'M128 62C122 38 118 24 112 15', width: 0.95, dormantOp: 0.16, start: 0.72, span: 0.18, grad: 'rose' },
+  { d: 'M132 62C138 38 142 24 148 15', width: 0.95, dormantOp: 0.16, start: 0.72, span: 0.18, grad: 'rose' },
+  { d: 'M130 64C128 40 132 24 130 10', width: 1.1, dormantOp: 0.18, start: 0.76, span: 0.18, grad: 'gold' },
+  { d: 'M78 38C64 34 54 28 48 24', width: 0.9, dormantOp: 0.16, start: 0.78, span: 0.16, grad: 'rose' },
+  { d: 'M182 38C196 34 206 28 212 24', width: 0.9, dormantOp: 0.16, start: 0.78, span: 0.16, grad: 'rose' },
+];
+
+const YGG_SPARKLES = [
+  { x: 38, y: 92, star: false, start: 0.84, delay: 0.0 },
+  { x: 222, y: 92, star: false, start: 0.84, delay: 0.3 },
+  { x: 54, y: 74, star: false, start: 0.85, delay: 0.6 },
+  { x: 206, y: 74, star: false, start: 0.85, delay: 0.9 },
+  { x: 42, y: 46, star: true, start: 0.87, delay: 0.2 },
+  { x: 218, y: 46, star: true, start: 0.87, delay: 0.5 },
+  { x: 48, y: 24, star: false, start: 0.89, delay: 0.8 },
+  { x: 212, y: 24, star: false, start: 0.89, delay: 1.1 },
+  { x: 94, y: 22, star: true, start: 0.90, delay: 0.4 },
+  { x: 166, y: 22, star: true, start: 0.90, delay: 0.7 },
+  { x: 112, y: 15, star: false, start: 0.91, delay: 1.0 },
+  { x: 148, y: 15, star: false, start: 0.91, delay: 1.3 },
+  { x: 130, y: 10, star: true, start: 0.92, delay: 0.15 },
+];
+
+const ALL_YGG_STRANDS = [...YGG_TRUNK_STRANDS, ...YGG_BRANCH_STRANDS];
+
+function clamp01(val) {
+  return Math.max(0, Math.min(1, Number.isFinite(val) ? val : 0));
+}
+
 /**
- * Single graceful symbolic Romantic Tree SVG (intertwined trunk, sweeping branches,
- * delicate canopy foliage, and minimal ground line) in Champagne, Dusty Rose & Burgundy.
+ * Symmetrical Loki-inspired Yggdrasil timeline tree that progressively illuminates
+ * from roots & braided trunk up to outer crown filaments & tip sparkles (0 -> 1).
  */
-export function RomanticTreeSvg({ className = '' }) {
+export function RomanticTreeSvg({ className = '', progress = 0 }) {
+  const p = clamp01(progress);
+  const haloLit = clamp01((p - 0.9) / 0.1);
+
   return (
     <svg
-      viewBox="0 0 240 150"
+      viewBox="0 0 260 175"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* Intertwined Trunk & Roots */}
-      <path
-        d="M112 134C116 114 115 94 118 76C120 64 114 54 106 46"
-        stroke="#541621"
-        strokeWidth="1.4"
-        strokeOpacity="0.8"
-      />
-      <path
-        d="M128 134C124 114 125 94 122 76C120 64 126 54 134 46"
-        stroke="#541621"
-        strokeWidth="1.4"
-        strokeOpacity="0.8"
-      />
-      <path
-        d="M120 134C119 112 121 92 120 74"
-        stroke="#CE9997"
-        strokeWidth="0.9"
-      />
+      <defs>
+        <filter id="yggGlow" x="0" y="0" width="260" height="175" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+        <linearGradient id="yggGoldGrad" x1="130" y1="164" x2="130" y2="10" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#B8862B" />
+          <stop offset="50%" stopColor="#D4AF37" />
+          <stop offset="100%" stopColor="#E8C97A" />
+        </linearGradient>
+        <linearGradient id="yggRoseGoldGrad" x1="40" y1="160" x2="220" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#A96A73" />
+          <stop offset="55%" stopColor="#CE9997" />
+          <stop offset="100%" stopColor="#E8C97A" />
+        </linearGradient>
+        <radialGradient id="yggCrownHalo" cx="50%" cy="32%" r="48%">
+          <stop offset="0%" stopColor="#E8C97A" stopOpacity="0.34" />
+          <stop offset="55%" stopColor="#CE9997" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#E8C97A" stopOpacity="0" />
+        </radialGradient>
+      </defs>
 
-      {/* Sweeping Branches */}
-      <path d="M116 74C98 64 80 56 64 58" stroke="#541621" strokeWidth="1.1" strokeOpacity="0.7" />
-      <path d="M124 74C142 64 160 56 176 58" stroke="#541621" strokeWidth="1.1" strokeOpacity="0.7" />
-      <path d="M118 62C104 46 90 36 78 32" stroke="#A96A73" strokeWidth="1" />
-      <path d="M122 62C136 46 150 36 162 32" stroke="#A96A73" strokeWidth="1" />
-      <path d="M120 56C120 40 120 26 120 18" stroke="#CE9997" strokeWidth="0.95" />
+      {/* Soft crown halo at final illumination (0.9 -> 1.0) */}
+      {haloLit > 0 && (
+        <ellipse
+          cx="130"
+          cy="52"
+          rx="96"
+          ry="44"
+          fill="url(#yggCrownHalo)"
+          opacity={haloLit}
+        />
+      )}
 
-      {/* Delicate Canopy Foliage Arcs */}
-      <path
-        d="M48 64C46 40 72 22 100 22C108 12 132 12 140 22C168 22 194 40 192 64C190 80 174 88 158 86"
-        stroke="#CE9997"
-        strokeWidth="1"
-        strokeOpacity="0.85"
-      />
-      <path
-        d="M48 64C50 80 66 88 82 86"
-        stroke="#CE9997"
-        strokeWidth="1"
-        strokeOpacity="0.85"
-      />
-      <path
-        d="M64 56C66 38 88 28 110 30M176 56C174 38 152 28 130 30"
-        stroke="#DFCFC2"
-        strokeWidth="0.9"
-        strokeDasharray="3 3"
-      />
+      {/* Minimal ground line */}
+      <line x1="72" y1="162" x2="188" y2="162" stroke="#541621" strokeWidth="1" strokeOpacity="0.22" />
 
-      {/* Canopy Blossom / Leaf Accents */}
-      <circle cx="84" cy="40" r="3.2" fill="#ECC5C3" fillOpacity="0.75" stroke="#541621" strokeWidth="0.7" />
-      <circle cx="156" cy="40" r="3.2" fill="#ECC5C3" fillOpacity="0.75" stroke="#541621" strokeWidth="0.7" />
-      <circle cx="120" cy="24" r="3.6" fill="#DFCFC2" fillOpacity="0.85" stroke="#A96A73" strokeWidth="0.7" />
-      <circle cx="68" cy="64" r="2.5" fill="#CE9997" fillOpacity="0.8" />
-      <circle cx="172" cy="64" r="2.5" fill="#CE9997" fillOpacity="0.8" />
+      {/* Dormant muted burgundy base strands */}
+      {ALL_YGG_STRANDS.map((s, idx) => (
+        <path
+          key={`dormant-${idx}`}
+          d={s.d}
+          stroke="#541621"
+          strokeWidth={s.width}
+          strokeOpacity={s.dormantOp}
+          strokeLinecap="round"
+        />
+      ))}
 
-      {/* Minimal Ground Line */}
-      <line x1="62" y1="134" x2="178" y2="134" stroke="#541621" strokeWidth="1" strokeOpacity="0.55" />
+      {/* Progressive illuminated strands (soft-glow under-stroke + crisp core) */}
+      {ALL_YGG_STRANDS.map((s, idx) => {
+        const lit = clamp01((p - s.start) / s.span);
+        if (lit <= 0) return null;
+        const gradUrl = s.grad === 'gold' ? 'url(#yggGoldGrad)' : 'url(#yggRoseGoldGrad)';
+        return (
+          <g key={`lit-${idx}`}>
+            <path
+              d={s.d}
+              stroke={s.grad === 'gold' ? '#E8C97A' : '#CE9997'}
+              strokeWidth={s.width + 1.8}
+              strokeOpacity={lit * 0.55}
+              strokeLinecap="round"
+              filter="url(#yggGlow)"
+            />
+            <path
+              d={s.d}
+              stroke={gradUrl}
+              strokeWidth={s.width}
+              strokeOpacity={0.35 + lit * 0.65}
+              strokeLinecap="round"
+            />
+          </g>
+        );
+      })}
+
+      {/* Tip sparkles (dormant + illuminated with gentle opacity shimmer) */}
+      {YGG_SPARKLES.map((sp, idx) => {
+        const lit = clamp01((p - sp.start) / 0.08);
+        const shape = sp.star ? (
+          <path
+            d={`M${sp.x} ${sp.y - 3.6} L${sp.x + 1.1} ${sp.y - 1.1} L${sp.x + 3.6} ${sp.y} L${sp.x + 1.1} ${sp.y + 1.1} L${sp.x} ${sp.y + 3.6} L${sp.x - 1.1} ${sp.y + 1.1} L${sp.x - 3.6} ${sp.y} L${sp.x - 1.1} ${sp.y - 1.1} Z`}
+          />
+        ) : (
+          <circle cx={sp.x} cy={sp.y} r="1.7" />
+        );
+
+        return (
+          <g key={`sp-${idx}`}>
+            <g fill="#541621" fillOpacity="0.16">
+              {shape}
+            </g>
+            {lit > 0 && (
+              <motion.g
+                fill={sp.star ? '#D4AF37' : '#B8862B'}
+                filter="url(#yggGlow)"
+                initial={{ opacity: lit }}
+                animate={
+                  lit >= 1
+                    ? { opacity: [0.6, 1, 0.6] }
+                    : { opacity: lit }
+                }
+                transition={
+                  lit >= 1
+                    ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: sp.delay }
+                    : { duration: 0.3 }
+                }
+              >
+                {shape}
+              </motion.g>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }

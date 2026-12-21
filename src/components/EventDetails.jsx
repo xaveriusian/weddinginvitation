@@ -30,10 +30,22 @@ const APRIL_2027_STRIP = [
   { day: 'Wed', date: '28', active: false },
 ];
 
+function getPreviewDayOverride() {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('previewDay');
+  if (raw === null || raw.trim() === '') return null;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return null;
+  return Math.max(0, Math.min(100, parsed));
+}
+
 export function EventDetails() {
   const [countdown, setCountdown] = useState(() =>
     getTimeRemaining(WEDDING_CONFIG.eventIsoDate)
   );
+  const previewDay = getPreviewDayOverride();
+  const effectiveDaysRemaining = previewDay !== null ? previewDay : countdown.days;
+  const treeProgress = Math.max(0, Math.min(1, (100 - effectiveDaysRemaining) / 100));
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -76,7 +88,7 @@ export function EventDetails() {
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <RomanticTreeSvg className="mx-auto w-60 h-36" />
+          <RomanticTreeSvg className="mx-auto w-64 h-44" progress={treeProgress} />
         </motion.div>
 
         {/* Clean Countdown Timer separated by thin 1px vertical lines */}
