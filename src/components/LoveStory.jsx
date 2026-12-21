@@ -149,19 +149,32 @@ export function LoveStory({ onReadMore }) {
                     className="w-full h-full object-cover pointer-events-none"
                   />
                 ) : (
-                  <div className="w-full h-full border border-dashed border-[#DFCFC2]/80 bg-[#F5E8DC]/85 flex flex-col items-center justify-center px-3 text-center">
+                  <div className="w-full h-full border border-dashed border-[#DFCFC2]/80 bg-[#F5E8DC]/85 flex flex-col items-center justify-center px-3 pb-10 text-center">
                     <Camera className="w-5 h-5 text-[#A96A73] stroke-[1.25]" />
                     <span className="mt-2 text-[10px] text-[#6E454D] break-all">{src}</span>
                   </div>
                 )}
+
+                {/* Per-Card Glassmorphism Read More Button */}
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onReadMore?.(i + 1);
+                  }}
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1.5 rounded-full bg-[#541621]/65 hover:bg-[#541621]/85 backdrop-blur-md border border-[#DFCFC2]/55 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5E8DC] shadow-md transition-colors cursor-pointer"
+                >
+                  Read More
+                </button>
               </div>
             );
           })}
         </div>
 
-        {/* Compact Glassmorphism Bottom Control Pill */}
+        {/* Compact Glassmorphism Arrow Navigation Pill */}
         <div className="mt-2 flex justify-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#541621]/60 backdrop-blur-md border border-[#DFCFC2]/45 p-1.5 shadow-xl">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#541621]/60 backdrop-blur-md border border-[#DFCFC2]/45 p-1.5 shadow-xl">
             <button
               type="button"
               onClick={() => stepBy(-1)}
@@ -169,14 +182,6 @@ export function LoveStory({ onReadMore }) {
               className="w-9 h-9 rounded-full flex items-center justify-center text-[#DFCFC2] hover:bg-[#DFCFC2]/15 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onReadMore?.(activeIndex + 1)}
-              className="px-5 py-2 rounded-full bg-[#DFCFC2]/15 hover:bg-[#DFCFC2]/25 border border-[#DFCFC2]/35 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F5E8DC] transition-colors cursor-pointer"
-            >
-              Read More
             </button>
 
             <button
