@@ -24,6 +24,8 @@ export function App() {
   const [showMarquee, setShowMarquee] = useState(false);
   const [videoMissing, setVideoMissing] = useState(false);
 
+  const isUnlocked = Boolean(guest);
+
   const audioRef = useRef(null);
   const videoRef = useRef(null);
   const userPausedMusicRef = useRef(false);
@@ -135,8 +137,6 @@ export function App() {
   const handlePreloaderComplete = useCallback(() => {
     setStage('passcode');
   }, []);
-
-  const isUnlocked = Boolean(guest);
 
   return (
     <>
