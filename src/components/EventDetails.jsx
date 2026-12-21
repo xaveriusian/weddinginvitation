@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarPlus, Clock, MapPin } from 'lucide-react';
-import { CandelabraSvg, EditorialHeader, RomanticTreeSvg } from './Ornaments';
+import { CandelabraSvg, EditorialHeader } from './Ornaments';
 import { WEDDING_CONFIG } from '../services/guestService';
 
 function getTimeRemaining(targetIso) {
@@ -46,6 +46,7 @@ export function EventDetails() {
   const previewDay = getPreviewDayOverride();
   const effectiveDaysRemaining = previewDay !== null ? previewDay : countdown.days;
   const treeProgress = Math.max(0, Math.min(1, (100 - effectiveDaysRemaining) / 100));
+  const glow = Math.pow(treeProgress, 1.15);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -81,14 +82,60 @@ export function EventDetails() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mt-4 rounded-sm border border-[#DFCFC2]/45 bg-[#F5E8DC]/90 p-5 shadow-xl"
       >
-        {/* Single Graceful Romantic Tree SVG */}
+        {/* Dark Burgundy Arch Frame for Progressive Two-Layer Yggdrasil Glow */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[999px_999px_10px_10px] border border-[#DFCFC2]/75 bg-[#1C0409] overflow-hidden relative aspect-[4/3] w-full max-w-[300px] mx-auto"
         >
-          <RomanticTreeSvg className="mx-auto w-64 h-44" progress={treeProgress} />
+          {/* 1. Dormant Base Silhouette */}
+          <img
+            src="/images/yggdrasil.jpg"
+            alt="Yggdrasil Tree"
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover"
+            style={{ filter: 'grayscale(0.85) brightness(0.22) contrast(0.9)' }}
+          />
+
+          {/* 2. Uniform Progressive Illuminated Overlay */}
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            animate={
+              glow > 0
+                ? { opacity: [Math.max(0.05, glow * 0.9), glow, Math.max(0.05, glow * 0.9)] }
+                : { opacity: 0 }
+            }
+            transition={
+              glow > 0
+                ? { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: 0.4 }
+            }
+          >
+            <img
+              src="/images/yggdrasil.jpg"
+              alt=""
+              loading="eager"
+              decoding="async"
+              className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+              style={{
+                filter: `brightness(${0.55 + glow * 0.55}) saturate(${0.45 + glow * 0.7})`,
+              }}
+            />
+          </motion.div>
+
+          {/* 3. Edge Blend Vignette */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 50%, transparent 56%, rgba(28,4,9,0.85) 100%)',
+            }}
+          />
         </motion.div>
 
         {/* Clean Countdown Timer separated by thin 1px vertical lines */}
