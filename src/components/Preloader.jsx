@@ -16,11 +16,16 @@ export function Preloader({ videoRef, onComplete }) {
   const [progress, setProgress] = useState(0);
   const [quoteIdx, setQuoteIdx] = useState(0);
   const hasStartedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     const quoteTimer = setInterval(() => {
       setQuoteIdx((prev) => (prev + 1) % ROTATING_QUOTES.length);
-    }, 6000);
+    }, 2400);
 
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;
@@ -30,18 +35,19 @@ export function Preloader({ videoRef, onComplete }) {
           setProgress((prev) => Math.max(prev, pct));
         },
       }).then(() => {
-        onComplete?.();
+        onCompleteRef.current?.();
       });
     }
 
     return () => {
       clearInterval(quoteTimer);
     };
-  }, [videoRef, onComplete]);
+  }, [videoRef]);
 
   return (
     <motion.div
-      initial={{ opacity: 1 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#541621] px-6 text-center text-[#DFCFC2] select-none"
@@ -74,7 +80,7 @@ export function Preloader({ videoRef, onComplete }) {
         Loading Assets... {progress}%
       </p>
 
-      {/* Cross-fading Rotating Romantic Quotes (every 6s) */}
+      {/* Cross-fading Rotating Romantic Quotes */}
       <div className="mt-6 min-h-[4.5rem] max-w-xs flex items-center justify-center">
         <AnimatePresence mode="wait">
           <motion.p

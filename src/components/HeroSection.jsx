@@ -12,10 +12,13 @@ export function HeroSection({ guest }) {
   return (
     <section
       id="hero"
-      className="relative px-6 pt-14 pb-12 text-center bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="relative px-6 pt-14 pb-12 text-center bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       {/* Scroll-linked vertical parallax on decorative botanical ornaments */}
-      <motion.div style={{ y: cornerParallaxY }} className="pointer-events-none">
+      <motion.div
+        style={{ y: cornerParallaxY }}
+        className="pointer-events-none absolute inset-x-0 top-0"
+      >
         <BotanicalCorner tone="dark" className="absolute top-2 left-2 w-24 h-24 opacity-70" />
         <BotanicalCorner tone="dark" flipX className="absolute top-2 right-2 w-24 h-24 opacity-70" />
       </motion.div>
@@ -30,9 +33,9 @@ export function HeroSection({ guest }) {
 
       <div className="relative z-10">
         <motion.p
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="text-[10px] uppercase tracking-[0.36em] text-[#DFCFC2] font-semibold [text-shadow:0_2px_12px_rgba(18,3,6,0.9)]"
         >
@@ -40,9 +43,9 @@ export function HeroSection({ guest }) {
         </motion.p>
 
         <motion.h1
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="mt-2 font-serif-luxury text-4xl font-medium text-[#F5E8DC] tracking-wide [text-shadow:0_2px_12px_rgba(18,3,6,0.9)]"
         >
@@ -52,9 +55,9 @@ export function HeroSection({ guest }) {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
           className="mt-1.5 font-serif-luxury text-sm tracking-[0.34em] text-[#DFCFC2] [text-shadow:0_2px_12px_rgba(18,3,6,0.9)]"
         >
@@ -63,21 +66,21 @@ export function HeroSection({ guest }) {
 
         {/* Roman Arch Portrait (loads /images/hero-arch.jpg with graceful placeholder fallback) */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.88, y: 40 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="mt-7 mx-auto w-[285px] sm:w-[320px] h-[400px] sm:h-[440px] max-w-[82vw] p-2 border border-[#DFCFC2]/80 bg-[#ECC5C3]/25 shadow-xl rounded-[999px_999px_12px_12px]"
         >
-          <div className="w-full h-full p-1 border border-[#DFCFC2]/50 rounded-[999px_999px_10px_10px]">
+          <div className="w-full h-full p-1 border border-[#DFCFC2]/50 rounded-[999px_999px_10px_10px] overflow-hidden">
             {!imgError ? (
               <img
                 src="/images/hero-arch.jpg"
                 alt="Jacob & Nabila"
                 loading="eager"
-                decoding="sync"
+                decoding="async"
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover rounded-[999px_999px_8px_8px] transform-gpu"
+                className="w-full h-full object-cover rounded-[999px_999px_8px_8px]"
               />
             ) : (
               <div className="w-full h-full border border-dashed border-[#CE9997]/80 rounded-[999px_999px_8px_8px] flex flex-col items-center justify-center px-5 text-center bg-[#F5E8DC]/75">
@@ -93,9 +96,9 @@ export function HeroSection({ guest }) {
 
         {/* Personalized Editorial Greeting */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="mt-7 inline-block border-y border-[#DFCFC2]/50 py-2.5 px-6 [text-shadow:0_2px_12px_rgba(18,3,6,0.9)]"
         >
@@ -111,9 +114,9 @@ export function HeroSection({ guest }) {
 
         {/* Ornamental Quranic Prayer Medallion (Al-Furqan : 74) */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="relative rounded-sm border border-[#DFCFC2]/45 bg-[#541621]/82 px-6 py-7 shadow-xl overflow-hidden"
         >

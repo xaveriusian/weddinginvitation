@@ -60,28 +60,28 @@ export function EventDetails() {
   return (
     <section
       id="events"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 text-center overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 text-center overflow-x-clip"
     >
       <EditorialHeader
         tone="light"
-        subtitle="Chapter III • Save The Date"
+        subtitle="Chapter IV • Save The Date"
         title="Wedding Events"
         description={WEDDING_CONFIG.dateDisplay}
       />
 
       {/* Frosted Ivory Vellum Card (no backdrop-blur over video) */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 28 }}
-        whileInView={{ opacity: 1, scale: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mt-4 rounded-sm border border-[#DFCFC2]/45 bg-[#F5E8DC]/90 p-5 shadow-xl"
       >
         {/* Single Graceful Romantic Tree SVG */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 24 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           <RomanticTreeSvg className="mx-auto w-60 h-36" />
@@ -89,9 +89,9 @@ export function EventDetails() {
 
         {/* Clean Countdown Timer separated by thin 1px vertical lines */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mt-3 grid grid-cols-4 border-y border-[#541621]/30 py-3.5 divide-x divide-[#541621]/30"
         >
@@ -109,9 +109,9 @@ export function EventDetails() {
 
         {/* Horizontal April 2027 Mini Calendar Strip */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mt-5 rounded-sm border border-[#DFCFC2] bg-[#F5E8DC]/75 px-3 py-3.5"
         >
@@ -140,9 +140,9 @@ export function EventDetails() {
 
         {/* Akad Nikah & Reception framed with Candelabra SVG */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mt-5 pt-4 space-y-5"
         >
@@ -205,9 +205,9 @@ export function EventDetails() {
 
       {/* Editorial Tactile Roman-Arch Swatch "Wedding Color Palette / Attire Guide" */}
       <motion.div
-        initial={{ opacity: 0, y: 28 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mt-5 rounded-sm border border-[#DFCFC2]/40 bg-[#541621]/82 p-5 shadow-lg text-[#F5E8DC]"
       >

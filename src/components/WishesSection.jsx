@@ -6,12 +6,22 @@ import { addWish, getWishes } from '../services/guestService';
 
 export function WishesSection({ guest }) {
   const [guestName, setGuestName] = useState(guest.guestName);
+  const [prevGuestCode, setPrevGuestCode] = useState(guest.code);
   const [message, setMessage] = useState('');
   const [wishes, setWishes] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  if (prevGuestCode !== guest.code) {
+    setPrevGuestCode(guest.code);
+    setGuestName(guest.guestName);
+    setError('');
+  }
 
   useEffect(() => {
-    getWishes().then(setWishes);
+    getWishes()
+      .then(setWishes)
+      .catch(() => {});
   }, []);
 
   const handleSubmit = async (e) => {
@@ -19,27 +29,33 @@ export function WishesSection({ guest }) {
     if (!guestName.trim() || !message.trim() || submitting) return;
 
     setSubmitting(true);
-    const created = await addWish({
-      guestName,
-      message,
-      attendance: guest.rsvpStatus === 'unable' ? 'unable' : 'attending',
-    });
-    setWishes((prev) => [created, ...prev]);
-    setMessage('');
-    setSubmitting(false);
+    setError('');
+    try {
+      const created = await addWish({
+        guestName,
+        message,
+        attendance: guest.rsvpStatus === 'unable' ? 'unable' : 'attending',
+      });
+      setWishes((prev) => [created, ...prev]);
+      setMessage('');
+    } catch {
+      setError('Unable to send your wish right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <section
       id="wishes"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
-      <EditorialHeader subtitle="Chapter VII • Warmest Regards" title="Wishes & Prayers" />
+      <EditorialHeader subtitle="Chapter VIII • Warmest Regards" title="Wishes & Prayers" />
 
       <motion.form
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         onSubmit={handleSubmit}
         className="mt-6 rounded-sm border border-[#DFCFC2] bg-[#F5E8DC]/88 p-5 space-y-3.5 shadow-md"
@@ -79,6 +95,15 @@ export function WishesSection({ guest }) {
           />
         </div>
 
+        {error && (
+          <p
+            role="alert"
+            className="rounded-sm bg-[#ECC5C3]/55 border border-[#A96A73]/45 px-3 py-2 text-[11px] text-[#541621] text-center"
+          >
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={submitting}
@@ -91,9 +116,9 @@ export function WishesSection({ guest }) {
 
       {/* Scrollable Champagne-Bordered Wishes Feed with Attendance Badges */}
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         className="mt-5 max-h-72 overflow-y-auto luxury-scroll space-y-3 pr-1"
       >

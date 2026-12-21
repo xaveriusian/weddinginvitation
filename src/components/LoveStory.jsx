@@ -33,24 +33,24 @@ export function LoveStory() {
   return (
     <section
       id="story"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       <EditorialHeader subtitle="Chapter II • Our Journey" title="Love Story" />
 
-      {/* Oval-Framed Photo Placeholder with scale + rise */}
+      {/* Oval-Framed Photo Placeholder */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.88, y: 40 }}
-        whileInView={{ opacity: 1, scale: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-5 mx-auto w-52 h-64 rounded-full border border-[#DFCFC2]/75 bg-[#ECC5C3]/35 p-2 shadow-xs"
+        className="mt-5 mx-auto w-52 h-64 rounded-full border border-[#DFCFC2]/75 bg-[#ECC5C3]/35 p-2 shadow-xs overflow-hidden"
       >
         {!failedImages[currentSrc] ? (
           <img
             src={currentSrc}
             alt={current.title}
             loading="eager"
-            decoding="sync"
+            decoding="async"
             onError={() => setFailedImages((prev) => ({ ...prev, [currentSrc]: true }))}
             className="w-full h-full object-cover rounded-full"
           />
@@ -67,9 +67,9 @@ export function LoveStory() {
 
       {/* Interactive Chapter Switcher Tabs */}
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         className="mt-6 flex items-center justify-center gap-2"
       >
@@ -94,9 +94,9 @@ export function LoveStory() {
 
       {/* Animated Story Content Card */}
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         className="mt-5 rounded-sm border border-[#DFCFC2] bg-[#F5E8DC]/88 p-6 text-center min-h-[175px] flex items-center justify-center shadow-md"
       >

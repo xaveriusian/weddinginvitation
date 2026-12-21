@@ -12,7 +12,7 @@ function AsymmetricProfileCard({ watermark, fullName, parents, imageSrc, align =
     <motion.div
       initial={{ opacity: 0, x: isLeft ? -45 : 45 }}
       whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       className={`relative flex items-stretch border border-[#DFCFC2]/40 bg-[#F5E8DC]/90 p-4 shadow-lg ${
         isLeft ? 'flex-row' : 'flex-row-reverse'
@@ -29,13 +29,13 @@ function AsymmetricProfileCard({ watermark, fullName, parents, imageSrc, align =
       </div>
 
       {/* Arch Portrait + Details */}
-      <div className={`flex-1 ${isLeft ? 'pl-2 text-left' : 'pr-2 text-right'}`}>
+      <div className={`flex-1 min-w-0 ${isLeft ? 'pl-2 text-left' : 'pr-2 text-right'}`}>
         <motion.div
-          initial={{ opacity: 0, scale: 0.88, y: 40 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className={`w-[245px] sm:w-[270px] h-[330px] sm:h-[360px] max-w-[76vw] p-1.5 border border-[#DFCFC2]/75 bg-[#ECC5C3]/35 rounded-[999px_999px_10px_10px] ${
+          className={`w-full max-w-[245px] sm:max-w-[270px] aspect-[3/4] p-1.5 border border-[#DFCFC2]/75 bg-[#ECC5C3]/35 rounded-[999px_999px_10px_10px] overflow-hidden ${
             isLeft ? '' : 'ml-auto'
           }`}
         >
@@ -44,9 +44,9 @@ function AsymmetricProfileCard({ watermark, fullName, parents, imageSrc, align =
               src={imageSrc}
               alt={fullName}
               loading="eager"
-              decoding="sync"
+              decoding="async"
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover rounded-[999px_999px_6px_6px] transform-gpu"
+              className="w-full h-full object-cover rounded-[999px_999px_6px_6px]"
             />
           ) : (
             <div className="w-full h-full border border-dashed border-[#CE9997]/80 rounded-[999px_999px_6px_6px] flex flex-col items-center justify-center text-[#A96A73] bg-[#F5E8DC]/75">
@@ -74,7 +74,7 @@ export function CoupleProfile() {
   return (
     <section
       id="couple"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       <EditorialHeader
         tone="light"

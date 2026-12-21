@@ -13,24 +13,16 @@ export function CinematicFilm({ onVideoPlay, onVideoPauseOrEnd }) {
     if (!vid || videoMissing) return;
 
     if (vid.paused) {
-      vid
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-          onVideoPlay?.();
-        })
-        .catch(() => {});
+      vid.play().catch(() => {});
     } else {
       vid.pause();
-      setIsPlaying(false);
-      onVideoPauseOrEnd?.();
     }
   };
 
   return (
     <section
       id="film"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       <EditorialHeader
         subtitle="Chapter III • The Teaser Film"
@@ -39,9 +31,9 @@ export function CinematicFilm({ onVideoPlay, onVideoPauseOrEnd }) {
 
       {/* Minimalist 16:9 Widescreen Cinema Letterbox Frame */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 28 }}
-        whileInView={{ opacity: 1, scale: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mt-6"
       >
@@ -53,6 +45,14 @@ export function CinematicFilm({ onVideoPlay, onVideoPauseOrEnd }) {
                 src="/videos/cinematic-teaser.mp4"
                 playsInline
                 preload="metadata"
+                onPlay={() => {
+                  setIsPlaying(true);
+                  onVideoPlay?.();
+                }}
+                onPause={() => {
+                  setIsPlaying(false);
+                  onVideoPauseOrEnd?.();
+                }}
                 onEnded={() => {
                   setIsPlaying(false);
                   onVideoPauseOrEnd?.();
@@ -68,7 +68,7 @@ export function CinematicFilm({ onVideoPlay, onVideoPauseOrEnd }) {
                 aria-label={isPlaying ? 'Pause cinematic film' : 'Play cinematic film'}
                 className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300 cursor-pointer ${
                   isPlaying
-                    ? 'bg-black/10 opacity-0 hover:opacity-100'
+                    ? 'bg-black/10 opacity-75 md:opacity-0 md:hover:opacity-100'
                     : 'bg-gradient-to-t from-[#160408]/75 via-[#160408]/35 to-[#160408]/55 opacity-100'
                 }`}
               >

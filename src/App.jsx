@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Disc3, VolumeX } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -28,6 +28,7 @@ export function App() {
   const audioRef = useRef(null);
   const videoRef = useRef(null);
   const wasPlayingBeforeVideoRef = useRef(false);
+  const userPausedMusicRef = useRef(false);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -39,6 +40,7 @@ export function App() {
   const ensureVideoPlays = () => {
     const vid = videoRef.current;
     if (!vid) return;
+    vid.setAttribute('muted', '');
     vid.muted = true;
     vid.defaultMuted = true;
     vid.setAttribute('playsinline', '');
@@ -74,26 +76,34 @@ export function App() {
   useEffect(() => {
     if (!musicPlaying) return;
 
-    let hideTimer = setTimeout(() => setShowMarquee(false), 15000);
-    const interval = setInterval(() => {
-      setShowMarquee(true);
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => setShowMarquee(false), 15000);
-    }, 20000);
+    let hideTimer;
+    let loopTimer;
+
+    const scheduleCycle = (showNow) => {
+      if (showNow) setShowMarquee(true);
+      hideTimer = setTimeout(() => {
+        setShowMarquee(false);
+        loopTimer = setTimeout(() => scheduleCycle(true), 5000);
+      }, 15000);
+    };
+
+    scheduleCycle(false);
 
     return () => {
-      clearInterval(interval);
       clearTimeout(hideTimer);
+      clearTimeout(loopTimer);
     };
   }, [musicPlaying]);
 
-  const startMusicWithMarquee = () => {
+  const startMusicWithMarquee = (respectUserPause = false) => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
+    if (respectUserPause && userPausedMusicRef.current) return;
     audio.volume = 0.45;
     audio
       .play()
       .then(() => {
+        userPausedMusicRef.current = false;
         setMusicPlaying(true);
         setShowMarquee(true);
       })
@@ -102,15 +112,17 @@ export function App() {
 
   const handleTriggerMedia = () => {
     ensureVideoPlays();
-    startMusicWithMarquee();
+    userPausedMusicRef.current = false;
+    startMusicWithMarquee(false);
   };
 
   const handleUnlockAudio = () => {
     ensureVideoPlays();
-    startMusicWithMarquee();
+    startMusicWithMarquee(true);
   };
 
   const handleUnlockGuest = (unlockedGuest) => {
+    ensureVideoPlays();
     window.scrollTo(0, 0);
     setGuest(unlockedGuest);
   };
@@ -119,10 +131,13 @@ export function App() {
     const audio = audioRef.current;
     if (!audio) return;
     if (musicPlaying) {
+      userPausedMusicRef.current = true;
       audio.pause();
       setMusicPlaying(false);
       setShowMarquee(false);
     } else {
+      userPausedMusicRef.current = false;
+      audio.volume = 0.45;
       audio
         .play()
         .then(() => {
@@ -159,11 +174,19 @@ export function App() {
     }
   };
 
+  const handleTouchGateComplete = useCallback(() => {
+    setStage('preloading');
+  }, []);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setStage('passcode');
+  }, []);
+
   const isUnlocked = Boolean(guest);
 
   return (
     <>
-      {/* Persistent Global Looping Background Video at -z-10 (never covered by #root) */}
+      {/* Persistent Global Looping Background Video at z-0 */}
       {!videoMissing && (
         <video
           ref={videoRef}
@@ -181,13 +204,17 @@ export function App() {
             );
             setVideoMissing(true);
           }}
-          className="fixed inset-0 -z-10 w-full h-full object-cover pointer-events-none transform-gpu will-change-transform backface-hidden"
+          className="fixed inset-0 z-0 w-full h-full object-cover pointer-events-none"
         />
       )}
 
-      {/* Dark Scrim Layer at z-0 */}
+      {/* Readability Scrim Layer at z-[1] */}
       <div
-        className="fixed inset-0 z-0 pointer-events-none bg-[#541621]/45 transform-gpu will-change-transform backface-hidden"
+        className={`fixed inset-0 z-[1] pointer-events-none transition-colors duration-700 ${
+          videoMissing || (!isUnlocked && stage !== 'passcode')
+            ? 'bg-[#541621]'
+            : 'bg-[#2B070E]/32'
+        }`}
         aria-hidden="true"
       />
 
@@ -207,23 +234,29 @@ export function App() {
         className={
           isUnlocked
             ? 'relative z-10 w-full bg-transparent flex justify-center'
-            : 'fixed inset-0 z-10 h-screen w-full bg-transparent flex justify-center overflow-hidden'
+            : 'fixed inset-0 z-10 h-[100dvh] w-full bg-transparent flex justify-center overflow-hidden'
         }
       >
         <div className="relative z-10 w-full max-w-[430px] mx-auto bg-transparent shadow-[0_0_80px_rgba(20,4,7,0.55)] sm:border-x sm:border-[#DFCFC2]/35">
           <div className="pointer-events-none fixed inset-0 z-30 paper-grain" aria-hidden="true" />
 
-          {/* Preloader mounts ONLY after TouchGate completes (stage === 'preloading') */}
-          {!isUnlocked && stage === 'preloading' && (
-            <Preloader videoRef={videoRef} onComplete={() => setStage('passcode')} />
-          )}
+          <AnimatePresence mode="wait">
+            {!isUnlocked && stage === 'touch-gate' && (
+              <TouchGate
+                key="touch-gate"
+                onTriggerMedia={handleTriggerMedia}
+                onComplete={handleTouchGateComplete}
+              />
+            )}
 
-          {!isUnlocked && stage === 'touch-gate' && (
-            <TouchGate
-              onTriggerMedia={handleTriggerMedia}
-              onComplete={() => setStage('preloading')}
-            />
-          )}
+            {!isUnlocked && stage === 'preloading' && (
+              <Preloader
+                key="preloader"
+                videoRef={videoRef}
+                onComplete={handlePreloaderComplete}
+              />
+            )}
+          </AnimatePresence>
 
           <AnimatePresence>
             {!isUnlocked && stage === 'passcode' && (
@@ -241,7 +274,7 @@ export function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.7, ease: 'easeOut' }}
-                className="relative z-10 bg-transparent overflow-x-hidden"
+                className="relative z-10 bg-transparent overflow-x-clip"
               >
                 <HeroSection guest={guest} />
                 <CoupleProfile />
@@ -263,43 +296,45 @@ export function App() {
       </div>
 
       {/* Bottom-Left Floating Music Disc + Compact Marquee Pill */}
-      <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handleToggleMusic}
-          aria-label={musicPlaying ? 'Pause background music' : 'Play background music'}
-          title={musicPlaying ? 'Music: Playing' : 'Music: Paused'}
-          className="relative shrink-0 flex items-center justify-center w-11 h-11 rounded-full wax-seal-3d border border-[#F7EFE8]/75 text-[#541621] shadow-xl cursor-pointer transition-transform hover:scale-105"
-        >
-          {musicPlaying && (
-            <span className="absolute -inset-1.5 rounded-full border border-[#DFCFC2]/60 animate-ping opacity-50" />
-          )}
-          {musicPlaying ? (
-            <Disc3 className="w-5 h-5 animate-spin-slow" />
-          ) : (
-            <VolumeX className="w-4 h-4" />
-          )}
-        </button>
+      {(stage !== 'touch-gate' || isUnlocked) && (
+        <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleMusic}
+            aria-label={musicPlaying ? 'Pause background music' : 'Play background music'}
+            title={musicPlaying ? 'Music: Playing' : 'Music: Paused'}
+            className="relative shrink-0 flex items-center justify-center w-11 h-11 rounded-full wax-seal-3d border border-[#F7EFE8]/75 text-[#541621] shadow-xl cursor-pointer transition-transform hover:scale-105"
+          >
+            {musicPlaying && (
+              <span className="absolute -inset-1.5 rounded-full border border-[#DFCFC2]/60 animate-ping opacity-50" />
+            )}
+            {musicPlaying ? (
+              <Disc3 className="w-5 h-5 animate-spin-slow" />
+            ) : (
+              <VolumeX className="w-4 h-4" />
+            )}
+          </button>
 
-        <AnimatePresence>
-          {showMarquee && musicPlaying && (
-            <motion.div
-              initial={{ maxWidth: 0, opacity: 0 }}
-              animate={{ maxWidth: 210, opacity: 1 }}
-              exit={{ maxWidth: 0, opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="h-8 px-3.5 flex items-center rounded-full bg-[#541621]/92 border border-[#DFCFC2]/40 overflow-hidden shadow-lg"
-            >
-              <div className="w-full overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-                <div className="animate-jn-marquee text-[10px] tracking-wider text-[#F5E8DC]">
-                  <span className="pr-10">{SONG_TITLE}</span>
-                  <span className="pr-10">{SONG_TITLE}</span>
+          <AnimatePresence>
+            {(stage === 'passcode' || isUnlocked) && showMarquee && musicPlaying && (
+              <motion.div
+                initial={{ maxWidth: 0, opacity: 0 }}
+                animate={{ maxWidth: 210, opacity: 1 }}
+                exit={{ maxWidth: 0, opacity: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="h-8 px-3.5 flex items-center rounded-full bg-[#541621]/92 border border-[#DFCFC2]/40 overflow-hidden shadow-lg"
+              >
+                <div className="w-full overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+                  <div className="animate-jn-marquee text-[10px] tracking-wider text-[#F5E8DC]">
+                    <span className="pr-10">{SONG_TITLE}</span>
+                    <span className="pr-10">{SONG_TITLE}</span>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </>
   );
 }

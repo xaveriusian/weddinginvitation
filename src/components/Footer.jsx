@@ -5,7 +5,7 @@ import { WEDDING_CONFIG } from '../services/guestService';
 
 export function Footer() {
   return (
-    <footer className="pt-14 pb-24 sm:pb-28 px-6 bg-[#541621]/82 border-t border-[#DFCFC2]/30 text-[#F5E8DC] text-center overflow-x-hidden">
+    <footer className="pt-14 pb-24 sm:pb-28 px-6 bg-[#541621]/82 border-t border-[#DFCFC2]/30 text-[#F5E8DC] text-center overflow-x-clip">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}

@@ -24,7 +24,7 @@
     padding: 0;
   }
   #root {
-    background-color: transparent;
+    background-color: transparent !important;
     isolation: isolate;
   }
   body {

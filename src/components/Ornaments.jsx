@@ -172,9 +172,9 @@ export function FiligreeDivider({ tone = 'dark' }) {
 export function EditorialHeader({ subtitle, title, description }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 50 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       className="text-center [text-shadow:0_2px_12px_rgba(18,3,6,0.9)]"
     >

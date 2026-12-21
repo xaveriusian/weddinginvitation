@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { EditorialHeader } from './Ornaments';
@@ -17,6 +18,21 @@ export function PhotoGallery() {
   const [failedIds, setFailedIds] = useState({});
   const selectedItem = selectedIndex !== null ? GALLERY_ITEMS[selectedIndex] : null;
 
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedIndex(null);
+      } else if (e.key === 'ArrowLeft') {
+        setSelectedIndex((prev) => (prev === 0 ? GALLERY_ITEMS.length - 1 : prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        setSelectedIndex((prev) => (prev === GALLERY_ITEMS.length - 1 ? 0 : prev + 1));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedIndex]);
+
   const handlePrev = (e) => {
     e.stopPropagation();
     setSelectedIndex((prev) => (prev === 0 ? GALLERY_ITEMS.length - 1 : prev - 1));
@@ -30,10 +46,10 @@ export function PhotoGallery() {
   return (
     <section
       id="gallery"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       <EditorialHeader
-        subtitle="Chapter IV • Captured Moments"
+        subtitle="Chapter V • Captured Moments"
         title="Editorial Gallery"
         description="Tap any frame to preview fullscreen."
       />
@@ -45,9 +61,9 @@ export function PhotoGallery() {
             key={item.id}
             type="button"
             onClick={() => setSelectedIndex(idx)}
-            initial={{ opacity: 0, scale: 0.88, y: 40 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.75, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
             className={`group relative ${item.layout} rounded-sm border border-[#DFCFC2]/75 bg-[#ECC5C3]/35 p-1.5 overflow-hidden text-left cursor-pointer`}
           >
@@ -56,7 +72,7 @@ export function PhotoGallery() {
                 src={item.path}
                 alt={`Gallery ${item.id}`}
                 loading="eager"
-                decoding="sync"
+                decoding="async"
                 onError={() => setFailedIds((prev) => ({ ...prev, [item.id]: true }))}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
@@ -73,78 +89,88 @@ export function PhotoGallery() {
         ))}
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
-      <AnimatePresence>
-        {selectedItem && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedIndex(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#380D15]/92 p-4 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-[390px] rounded-sm border border-[#DFCFC2]/70 bg-[#541621] p-4 text-center shadow-2xl"
-            >
-              <button
-                type="button"
+      {/* Fullscreen Lightbox Modal (portaled to document.body to escape z-10 stacking contexts) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedItem && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
                 onClick={() => setSelectedIndex(null)}
-                aria-label="Close lightbox"
-                className="absolute top-3 right-3 w-8 h-8 rounded-full border border-[#DFCFC2]/40 bg-[#380D15]/75 text-[#DFCFC2] flex items-center justify-center hover:bg-[#A96A73] cursor-pointer"
+                className="fixed inset-0 z-[60] flex items-center justify-center bg-[#380D15]/92 p-4 backdrop-blur-sm"
               >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="aspect-[3/4] w-full rounded-sm border border-[#DFCFC2]/50 bg-[#F5E8DC] p-3">
-                {!failedIds[selectedItem.id] ? (
-                  <img
-                    src={selectedItem.path}
-                    alt={`Gallery ${selectedItem.id}`}
-                    loading="eager"
-                    decoding="sync"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full border border-dashed border-[#CE9997] flex flex-col items-center justify-center px-6">
-                    <Camera className="w-9 h-9 text-[#A96A73] stroke-[1.2]" />
-                    <p className="mt-3 font-serif-luxury text-xl font-semibold text-[#541621]">
-                      Gallery Photo {selectedItem.id}
-                    </p>
-                    <p className="mt-1 text-xs text-[#6E454D]">{selectedItem.path}</p>
+                <motion.div
+                  initial={{ scale: 0.94, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.94, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-[390px] rounded-sm border border-[#DFCFC2]/70 bg-[#541621] p-4 text-center shadow-2xl"
+                >
+                  <div className="mb-3 flex items-center justify-between text-[#DFCFC2]">
+                    <span className="text-[10px] uppercase tracking-[0.26em] text-[#CE9997] font-semibold">
+                      Editorial Gallery
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIndex(null)}
+                      aria-label="Close lightbox"
+                      className="w-8 h-8 rounded-full border border-[#DFCFC2]/40 bg-[#380D15]/85 text-[#DFCFC2] flex items-center justify-center hover:bg-[#A96A73] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                )}
-              </div>
 
-              <div className="mt-4 flex items-center justify-between text-[#DFCFC2]">
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#DFCFC2]/35 px-3 py-1.5 text-xs hover:bg-[#DFCFC2]/10 cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Prev
-                </button>
-                <span className="font-serif-luxury text-sm tracking-wider">
-                  {selectedItem.id} / {GALLERY_ITEMS.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#DFCFC2]/35 px-3 py-1.5 text-xs hover:bg-[#DFCFC2]/10 cursor-pointer"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+                  <div className="w-full rounded-sm border border-[#DFCFC2]/50 bg-[#F5E8DC] p-3 flex items-center justify-center">
+                    {!failedIds[selectedItem.id] ? (
+                      <img
+                        src={selectedItem.path}
+                        alt={`Gallery ${selectedItem.id}`}
+                        loading="eager"
+                        decoding="async"
+                        className="max-h-[70dvh] w-auto max-w-full object-contain mx-auto"
+                      />
+                    ) : (
+                      <div className="aspect-[3/4] w-full border border-dashed border-[#CE9997] flex flex-col items-center justify-center px-6">
+                        <Camera className="w-9 h-9 text-[#A96A73] stroke-[1.2]" />
+                        <p className="mt-3 font-serif-luxury text-xl font-semibold text-[#541621]">
+                          Gallery Photo {selectedItem.id}
+                        </p>
+                        <p className="mt-1 text-xs text-[#6E454D]">{selectedItem.path}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between text-[#DFCFC2]">
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      className="inline-flex items-center gap-1 rounded-sm border border-[#DFCFC2]/35 px-3 py-1.5 text-xs hover:bg-[#DFCFC2]/10 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      Prev
+                    </button>
+                    <span className="font-serif-luxury text-sm tracking-wider">
+                      {selectedItem.id} / {GALLERY_ITEMS.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      className="inline-flex items-center gap-1 rounded-sm border border-[#DFCFC2]/35 px-3 py-1.5 text-xs hover:bg-[#DFCFC2]/10 cursor-pointer"
+                    >
+                      Next
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

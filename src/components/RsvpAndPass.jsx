@@ -21,7 +21,19 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
   );
   const [submitted, setSubmitted] = useState(Boolean(guest.rsvpStatus));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [prevGuestCode, setPrevGuestCode] = useState(guest.code);
   const qrContainerRef = useRef(null);
+
+  if (prevGuestCode !== guest.code) {
+    setPrevGuestCode(guest.code);
+    setAttendance(guest.rsvpStatus === 'unable' ? 'unable' : 'attending');
+    setSeats(
+      guest.confirmedSeats > 0 ? Math.min(guest.confirmedSeats, guest.maxSeats) : guest.maxSeats
+    );
+    setSubmitted(Boolean(guest.rsvpStatus));
+    setError('');
+  }
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -57,7 +69,7 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
   const seatOptions = Array.from({ length: guest.maxSeats }, (_, i) => i + 1);
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Jacob & Nabila, I am ${guest.guestName} (Invitation Code: ${guest.code}). May I kindly request additional seat allocation beyond the default 2 seats for your wedding on 25 April 2027?`
+    `Hello Jacob & Nabila, I am ${guest.guestName} (Invitation Code: ${guest.code}). May I kindly request additional seat allocation beyond the default ${guest.maxSeats} seats for your wedding on 25 April 2027?`
   );
   const whatsappUrl = `https://wa.me/${WEDDING_CONFIG.whatsappNumber}?text=${whatsappMessage}`;
 
@@ -70,14 +82,21 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
-    const updated = await submitRsvp(guest.code, {
-      status: attendance,
-      confirmedSeats: attendance === 'attending' ? seats : 0,
-    });
-    setSaving(false);
-    setSubmitted(true);
-    onRsvpComplete(updated);
+    setError('');
+    try {
+      const updated = await submitRsvp(guest.code, {
+        status: attendance,
+        confirmedSeats: attendance === 'attending' ? seats : 0,
+      });
+      setSubmitted(true);
+      onRsvpComplete(updated);
+    } catch {
+      setError('Unable to save your RSVP right now. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDownloadPass = () => {
@@ -119,7 +138,7 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
 
       ctx.fillStyle = '#DFCFC2';
       ctx.font = '600 26px Georgia, serif';
-      ctx.fillText(guest.guestName, canvas.width / 2, 635);
+      ctx.fillText(guest.guestName, canvas.width / 2, 635, canvas.width - 96);
 
       ctx.fillStyle = '#ECC5C3';
       ctx.font = '600 20px sans-serif';
@@ -146,17 +165,22 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
       document.body.removeChild(link);
     };
 
-    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+    const bytes = new TextEncoder().encode(svgData);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    img.src = 'data:image/svg+xml;base64,' + btoa(binary);
   };
 
   return (
     <section
       id="rsvp"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       <EditorialHeader
         tone="light"
-        subtitle="Chapter V • Confirm Presence"
+        subtitle="Chapter VI • Confirm Presence"
         title="RSVP & Entry Pass"
         description={`Allocated quota for ${guest.guestName}: ${guest.maxSeats} seats`}
       />
@@ -177,11 +201,10 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
               className="pointer-events-none absolute inset-0 z-10"
             />
 
-            {/* Notched Ticket Cutouts */}
-            <div className="absolute -left-3 top-[66px] w-6 h-6 rounded-full bg-[#F5E8DC] border border-[#DFCFC2] z-20" />
-            <div className="absolute -right-3 top-[66px] w-6 h-6 rounded-full bg-[#F5E8DC] border border-[#DFCFC2] z-20" />
-
             <div className="relative z-10 border-b border-dashed border-[#DFCFC2]/45 px-6 py-4 flex items-center justify-between">
+              {/* Notched Ticket Cutouts aligned to dashed perforation line */}
+              <div className="absolute -left-3 -bottom-3 w-6 h-6 rounded-full bg-[#541621] border border-[#DFCFC2] z-20" />
+              <div className="absolute -right-3 -bottom-3 w-6 h-6 rounded-full bg-[#541621] border border-[#DFCFC2] z-20" />
               <div className="flex items-center gap-2.5">
                 <MonogramCrest variant="champagne" size="sm" />
                 <div>
@@ -254,9 +277,9 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
         </div>
       ) : submitted && attendance === 'unable' ? (
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="mt-6 rounded-sm border border-[#DFCFC2] bg-[#F5E8DC]/88 p-6 text-center shadow-xl"
         >
@@ -278,9 +301,9 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
         </motion.div>
       ) : (
         <motion.form
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           onSubmit={handleSubmit}
           className="mt-6 rounded-sm border border-[#DFCFC2] bg-[#F5E8DC]/88 p-5 space-y-5 shadow-xl"
@@ -334,13 +357,13 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
               <label className="block text-[10px] uppercase tracking-[0.2em] text-[#A96A73] font-semibold mb-2">
                 Seats Reserved (Max {guest.maxSeats})
               </label>
-              <div className="flex gap-2.5">
+              <div className="flex flex-wrap gap-2.5">
                 {seatOptions.map((num) => (
                   <button
                     key={num}
                     type="button"
                     onClick={() => setSeats(num)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 rounded-sm border py-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`flex-1 min-w-[96px] flex items-center justify-center gap-1.5 rounded-sm border py-2.5 text-xs font-semibold transition-all cursor-pointer ${
                       seats === num
                         ? 'border-[#541621] bg-[#ECC5C3]/75 text-[#541621]'
                         : 'border-[#DFCFC2] bg-[#F5E8DC] text-[#6E454D] hover:border-[#A96A73]'
@@ -352,6 +375,15 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
                 ))}
               </div>
             </div>
+          )}
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-sm bg-[#ECC5C3]/55 border border-[#A96A73]/45 px-3 py-2 text-[11px] text-[#541621] text-center"
+            >
+              {error}
+            </p>
           )}
 
           <button
@@ -367,7 +399,7 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
           </button>
 
           <div className="pt-3 border-t border-[#DFCFC2] text-center">
-            <p className="text-[11px] text-[#6E454D]">Need more than 2 seats?</p>
+            <p className="text-[11px] text-[#6E454D]">Need more than {guest.maxSeats} seats?</p>
             <a
               href={whatsappUrl}
               target="_blank"

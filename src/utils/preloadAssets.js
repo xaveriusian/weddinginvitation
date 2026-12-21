@@ -11,12 +11,14 @@ export const APP_IMAGE_ASSETS = [
   '/images/gallery-6.jpg',
 ];
 
-const MIN_SHOWCASE_MS = 8000;
+const MIN_SHOWCASE_MS = 4500;
 const VIDEO_GRACE_MS = 1500;
+const PRELOADED_CACHE = [];
 
 function preloadAndDecodeImage(url) {
   return new Promise((resolve) => {
     const img = new Image();
+    PRELOADED_CACHE.push(img);
     img.decoding = 'sync';
 
     img.onload = async () => {
@@ -76,7 +78,7 @@ function waitForVideo(videoEl) {
 /**
  * Downloads and fully GPU-decodes (img.decode()) every existing image asset,
  * fonts, document load, and video metadata before hitting 100%, while honoring
- * an 8s minimum showcase duration.
+ * a 4.5s minimum showcase duration.
  */
 export function preloadAllAssets({ videoEl, onProgress } = {}) {
   return new Promise((resolve) => {
@@ -95,7 +97,7 @@ export function preloadAllAssets({ videoEl, onProgress } = {}) {
 
     const report = () => {
       completed += 1;
-      const pct = Math.min(100, Math.round((completed / total) * 100));
+      const pct = Math.min(99, Math.round((completed / total) * 100));
       onProgress?.(pct);
     };
 
@@ -103,7 +105,7 @@ export function preloadAllAssets({ videoEl, onProgress } = {}) {
       if (finished) return;
       finished = true;
       onProgress?.(100);
-      resolve();
+      setTimeout(resolve, 300);
     };
 
     Promise.allSettled(tasks.map((p) => p.finally(report))).then(() => {

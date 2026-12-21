@@ -9,30 +9,53 @@ export function WeddingGift() {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
+    const value = WEDDING_CONFIG.bankDetails.accountNumber;
     try {
-      await navigator.clipboard.writeText(WEDDING_CONFIG.bankDetails.accountNumber);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      setCopied(false);
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2200);
+        } else {
+          setCopied(false);
+        }
+      } catch {
+        setCopied(false);
+      }
     }
   };
 
   return (
     <section
       id="gift"
-      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 text-center overflow-x-hidden"
+      className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 text-center overflow-x-clip"
     >
       <EditorialHeader
-        subtitle="Chapter VI • Love & Blessing"
+        subtitle="Chapter VII • Love & Blessing"
         title="Wedding Gift"
         description="Your presence and prayers are our greatest gift. Should you wish to send a token of love, tap the envelope below."
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         className="mt-6"
       >

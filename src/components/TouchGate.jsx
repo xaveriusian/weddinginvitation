@@ -169,6 +169,7 @@ export function TouchGate({ onTriggerMedia, onComplete }) {
       }}
       initial={{ opacity: 1, scale: 1 }}
       animate={{ opacity: opening ? 0 : 1, scale: opening ? 1.03 : 1 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
       onAnimationComplete={() => {
         if (opening) onComplete?.();
