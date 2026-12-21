@@ -68,12 +68,12 @@ export function PasscodeGate({ onUnlock, onUnlockAudio }) {
     >
       {/* Fixed Backdrop Vignette, Split Curtains & Particles */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        {/* Rich #541621 / 75% Gate Vignette Scrim over Global Video */}
+        {/* Light Gate Vignette Scrim over Global Video */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 40%, rgba(84, 22, 33, 0.52) 0%, rgba(84, 22, 33, 0.72) 65%, rgba(56, 13, 21, 0.85) 100%)',
+              'radial-gradient(circle at 50% 40%, rgba(84, 22, 33, 0.12) 0%, rgba(84, 22, 33, 0.30) 65%, rgba(56, 13, 21, 0.50) 100%)',
           }}
         />
 
@@ -82,13 +82,13 @@ export function PasscodeGate({ onUnlock, onUnlockAudio }) {
           initial={{ x: 0 }}
           animate={{ x: isCurtainSplitting ? '-100%' : 0 }}
           transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-y-0 left-0 w-1/2 border-r border-[#DFCFC2]/20 bg-[#541621]/70 backdrop-blur-[1px] z-20"
+          className="absolute inset-y-0 left-0 w-1/2 border-r border-[#DFCFC2]/20 bg-[#541621]/20 z-20"
         />
         <motion.div
           initial={{ x: 0 }}
           animate={{ x: isCurtainSplitting ? '100%' : 0 }}
           transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-y-0 right-0 w-1/2 border-l border-[#DFCFC2]/20 bg-[#541621]/70 backdrop-blur-[1px] z-20"
+          className="absolute inset-y-0 right-0 w-1/2 border-l border-[#DFCFC2]/20 bg-[#541621]/20 z-20"
         />
 
         <AmbientParticles tone="champagne" />

@@ -25,7 +25,7 @@ export function Preloader({ videoRef, onComplete }) {
   useEffect(() => {
     const quoteTimer = setInterval(() => {
       setQuoteIdx((prev) => (prev + 1) % ROTATING_QUOTES.length);
-    }, 2400);
+    }, 6000);
 
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;

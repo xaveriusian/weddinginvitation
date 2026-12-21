@@ -8,7 +8,6 @@ import { PasscodeGate } from './components/PasscodeGate';
 import { HeroSection } from './components/HeroSection';
 import { CoupleProfile } from './components/CoupleProfile';
 import { LoveStory } from './components/LoveStory';
-import { CinematicFilm } from './components/CinematicFilm';
 import { EventDetails } from './components/EventDetails';
 import { PhotoGallery } from './components/PhotoGallery';
 import { RsvpAndPass } from './components/RsvpAndPass';
@@ -27,7 +26,6 @@ export function App() {
 
   const audioRef = useRef(null);
   const videoRef = useRef(null);
-  const wasPlayingBeforeVideoRef = useRef(false);
   const userPausedMusicRef = useRef(false);
 
   const { scrollYProgress } = useScroll();
@@ -51,30 +49,12 @@ export function App() {
   };
 
   useEffect(() => {
-    let active = true;
-    fetch('/videos/gate-bg.mp4', { method: 'HEAD' })
-      .then((res) => {
-        const ct = res.headers.get('content-type') || '';
-        if (!res.ok || ct.includes('text/html')) {
-          console.warn(
-            '[Background Video] public/videos/gate-bg.mp4 is missing. Place your MP4 file in public/videos/gate-bg.mp4.'
-          );
-          if (active) setVideoMissing(true);
-        } else {
-          ensureVideoPlays();
-        }
-      })
-      .catch(() => {
-        if (active) setVideoMissing(true);
-      });
-    return () => {
-      active = false;
-    };
+    ensureVideoPlays();
   }, []);
 
   // Periodic 20s cycle: hide initial pill after 15s, then re-expand for 15s every 20s
   useEffect(() => {
-    if (!musicPlaying) return;
+    if (!musicPlaying || (stage !== 'passcode' && !isUnlocked)) return;
 
     let hideTimer;
     let loopTimer;
@@ -93,7 +73,7 @@ export function App() {
       clearTimeout(hideTimer);
       clearTimeout(loopTimer);
     };
-  }, [musicPlaying]);
+  }, [musicPlaying, stage, isUnlocked]);
 
   const startMusicWithMarquee = (respectUserPause = false) => {
     const audio = audioRef.current;
@@ -148,32 +128,6 @@ export function App() {
     }
   };
 
-  const handleCinematicPlay = () => {
-    const audio = audioRef.current;
-    if (audio && !audio.paused) {
-      wasPlayingBeforeVideoRef.current = true;
-      audio.pause();
-      setMusicPlaying(false);
-      setShowMarquee(false);
-    } else {
-      wasPlayingBeforeVideoRef.current = false;
-    }
-  };
-
-  const handleCinematicPauseOrEnd = () => {
-    const audio = audioRef.current;
-    if (audio && wasPlayingBeforeVideoRef.current) {
-      wasPlayingBeforeVideoRef.current = false;
-      audio
-        .play()
-        .then(() => {
-          setMusicPlaying(true);
-          setShowMarquee(true);
-        })
-        .catch(() => setMusicPlaying(false));
-    }
-  };
-
   const handleTouchGateComplete = useCallback(() => {
     setStage('preloading');
   }, []);
@@ -213,7 +167,7 @@ export function App() {
         className={`fixed inset-0 z-[1] pointer-events-none transition-colors duration-700 ${
           videoMissing || (!isUnlocked && stage !== 'passcode')
             ? 'bg-[#541621]'
-            : 'bg-[#2B070E]/32'
+            : 'bg-[#2B070E]/28'
         }`}
         aria-hidden="true"
       />
@@ -279,10 +233,6 @@ export function App() {
                 <HeroSection guest={guest} />
                 <CoupleProfile />
                 <LoveStory />
-                <CinematicFilm
-                  onVideoPlay={handleCinematicPlay}
-                  onVideoPauseOrEnd={handleCinematicPauseOrEnd}
-                />
                 <EventDetails />
                 <PhotoGallery />
                 <RsvpAndPass guest={guest} onRsvpComplete={setGuest} />

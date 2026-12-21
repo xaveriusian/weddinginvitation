@@ -47,7 +47,7 @@ export function WeddingGift() {
       className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 text-center overflow-x-clip"
     >
       <EditorialHeader
-        subtitle="Chapter VII • Love & Blessing"
+        subtitle="Chapter VI • Love & Blessing"
         title="Wedding Gift"
         description="Your presence and prayers are our greatest gift. Should you wish to send a token of love, tap the envelope below."
       />

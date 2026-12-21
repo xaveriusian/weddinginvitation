@@ -180,7 +180,7 @@ export function RsvpAndPass({ guest, onRsvpComplete }) {
     >
       <EditorialHeader
         tone="light"
-        subtitle="Chapter VI • Confirm Presence"
+        subtitle="Chapter V • Confirm Presence"
         title="RSVP & Entry Pass"
         description={`Allocated quota for ${guest.guestName}: ${guest.maxSeats} seats`}
       />

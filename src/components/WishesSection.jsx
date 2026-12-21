@@ -50,7 +50,7 @@ export function WishesSection({ guest }) {
       id="wishes"
       className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
-      <EditorialHeader subtitle="Chapter VIII • Warmest Regards" title="Wishes & Prayers" />
+      <EditorialHeader subtitle="Chapter VII • Warmest Regards" title="Wishes & Prayers" />
 
       <motion.form
         initial={{ opacity: 0, y: 12 }}

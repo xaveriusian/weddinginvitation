@@ -30,14 +30,6 @@ const APRIL_2027_STRIP = [
   { day: 'Wed', date: '28', active: false },
 ];
 
-const COLOR_PALETTE = [
-  { name: 'Deep Burgundy', hex: '#541621' },
-  { name: 'Warm Ivory', hex: '#F5E8DC' },
-  { name: 'Soft Champagne', hex: '#DFCFC2' },
-  { name: 'Blush Silk', hex: '#ECC5C3' },
-  { name: 'Dusty Rose', hex: '#CE9997' },
-];
-
 export function EventDetails() {
   const [countdown, setCountdown] = useState(() =>
     getTimeRemaining(WEDDING_CONFIG.eventIsoDate)
@@ -64,7 +56,7 @@ export function EventDetails() {
     >
       <EditorialHeader
         tone="light"
-        subtitle="Chapter IV • Save The Date"
+        subtitle="Chapter III • Save The Date"
         title="Wedding Events"
         description={WEDDING_CONFIG.dateDisplay}
       />
@@ -201,51 +193,6 @@ export function EventDetails() {
             </div>
           </div>
         </motion.div>
-      </motion.div>
-
-      {/* Editorial Tactile Roman-Arch Swatch "Wedding Color Palette / Attire Guide" */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-5 rounded-sm border border-[#DFCFC2]/40 bg-[#541621]/82 p-5 shadow-lg text-[#F5E8DC]"
-      >
-        <p className="text-[10px] uppercase tracking-[0.28em] text-[#CE9997] font-semibold">
-          Attire Guide
-        </p>
-        <h3 className="mt-1 font-serif-luxury text-2xl font-medium text-[#F5E8DC]">
-          Wedding Color Palette
-        </h3>
-
-        <div className="mt-5 grid grid-cols-5 gap-2">
-          {COLOR_PALETTE.map((swatch) => (
-            <div key={swatch.name} className="flex flex-col items-center gap-2">
-              <div className="w-11 h-16 p-0.5 border border-[#DFCFC2]/75 rounded-[999px_999px_4px_4px] shadow-sm">
-                <div
-                  className="w-full h-full rounded-[999px_999px_2px_2px]"
-                  style={{ backgroundColor: swatch.hex }}
-                  title={`${swatch.name} (${swatch.hex})`}
-                />
-              </div>
-              <span className="text-[9px] uppercase tracking-wider text-[#DFCFC2]/90 leading-tight text-center">
-                {swatch.name}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="my-4 mx-auto w-24 h-px bg-[#DFCFC2]/35" />
-
-        <p className="text-[11px] text-[#DFCFC2]/90 leading-relaxed">
-          <span className="font-semibold tracking-[0.16em] uppercase text-[#F5E8DC]">
-            ATTIRE: GARDEN FORMAL
-          </span>{' '}
-          &mdash;{' '}
-          <span className="italic">
-            We kindly invite you to dress in harmonious tones from our celebration palette.
-          </span>
-        </p>
       </motion.div>
     </section>
   );

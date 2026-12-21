@@ -49,7 +49,7 @@ export function PhotoGallery() {
       className="py-14 px-6 bg-transparent border-b border-[#DFCFC2]/30 overflow-x-clip"
     >
       <EditorialHeader
-        subtitle="Chapter V • Captured Moments"
+        subtitle="Chapter IV • Captured Moments"
         title="Editorial Gallery"
         description="Tap any frame to preview fullscreen."
       />
